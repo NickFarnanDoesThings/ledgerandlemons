@@ -29,7 +29,7 @@ export default {
   transactions: [
     {
       id: 'bank_fee', name: 'Bank fee', icon: 'landmark', weight: 1,
-      make: (g) => { const v = g.rand(5, 25); return { text: `The bank statement shows a ${$(v)} ${g.pick(['monthly service fee', 'wire transfer fee', 'check-printing charge', 'card-processing fee'])} you hadn't recorded.`, lines: [dr('bankfees', v), cr('cash', v)] }; },
+      make: (g) => { const [what, lo, hi] = g.pick([['monthly service fee', 15, 30], ['wire transfer fee', 25, 35], ['check-printing charge', 30, 60], ['monthly card-processing fee', 80, 180]]); const v = g.rand(lo, hi); return { text: `The bank statement shows a ${$(v)} ${what} you hadn't recorded.`, lines: [dr('bankfees', v), cr('cash', v)] }; },
       why: 'Bank Fees (expense) go up → debit. The bank already took the cash → credit Cash.',
     },
     {
@@ -42,13 +42,13 @@ export default {
       variants: [
         {
           weight: 2,
-          make: (g) => { const v = g.sale(15, 40); return { text: `A ${$(v)} check from a catering customer bounced (NSF). They still owe you.`, lines: [dr('ar', v), cr('cash', v)] }; },
+          make: (g) => { const v = g.sale(150, 350); return { text: `A ${$(v)} check from a catering customer bounced (NSF). They still owe you.`, lines: [dr('ar', v), cr('cash', v)] }; },
           why: "The cash you recorded never really arrived → credit Cash. The customer owes you again → debit Accounts Receivable.",
         },
         {
           name: 'Bounced check + bank fee', icon: 'landmark', weight: 1,
           make: (g) => {
-            const v = g.sale(15, 40), fee = g.rand(10, 15);
+            const v = g.sale(150, 350), fee = g.rand(25, 35);
             return { text: `A ${$(v)} customer check bounced, and the bank also charged you a ${$(fee)} returned-check fee. Cash went down ${$(v + fee)} in total.`, lines: [dr('ar', v), dr('bankfees', fee), cr('cash', v + fee)] };
           },
           why: 'Two debits: the customer owes you the check amount again → debit A/R. The bank fee is your cost → debit Bank Fees. One credit for all the cash that left → credit Cash.',
@@ -62,20 +62,20 @@ export default {
         {
           name: 'Transposed check amount',
           make: (g) => {
-            const a = g.rand(5, 9), b = g.rand(1, a - 1), actual = a * 10 + b, booked = b * 10 + a;
+            const h = g.rand(1, 2), a = g.rand(5, 9), b = g.rand(1, a - 1), actual = h * 100 + a * 10 + b, booked = h * 100 + b * 10 + a;
             return { text: `Reconciling, you find the ${$(actual)} utility check cleared the bank, but you recorded it as ${$(booked)}. Digits swapped!`, lines: [dr('utilities', actual - booked), cr('cash', actual - booked)] };
           },
           why: 'You under-recorded by the difference. Add the missing expense → debit Utilities Expense, and the missing cash outflow → credit Cash. Tip: a difference that divides evenly by 9 often means swapped digits.',
         },
         {
           name: 'Deposit recorded twice',
-          make: (g) => { const v = g.sale(15, 40); return { text: `Reconciling, you find a ${$(v)} cash sale deposit was entered in the books twice. The bank only got it once.`, lines: [dr('sales', v), cr('cash', v)] }; },
+          make: (g) => { const v = g.sale(150, 350); return { text: `Reconciling, you find a ${$(v)} cash sale deposit was entered in the books twice. The bank only got it once.`, lines: [dr('sales', v), cr('cash', v)] }; },
           why: 'Reverse the duplicate: revenue was overstated → debit Sales Revenue. Cash was overstated → credit Cash.',
         },
       ],
     },
   ],
   upgrades: [
-    { id: 'franchise', name: 'Franchise Kit', icon: 'building-2', cost: 10000, effect: { rate: 1, size: 0.5 }, desc: 'Go big. +100% customers, +50% sale size.' },
+    { id: 'franchise', name: 'Franchise Kit', icon: 'building-2', cost: 80000, effect: { rate: 1, size: 0.5 }, desc: 'Go big. +100% customers, +50% sale size.' },
   ],
 };

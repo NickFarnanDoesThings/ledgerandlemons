@@ -33,7 +33,7 @@ export default {
         {
           weight: 4,
           make: (g) => {
-            const v = g.sale(20, 50);
+            const v = g.sale(120, 350);
             return { text: g.pick([`You cater a meeting for the office next door and send them a ${$(v)} invoice, due in 2 weeks.`, `The dentist's office orders ${$(v)} of lemonade for their patients. You deliver it and invoice them.`, `A school bake sale takes ${$(v)} of lemonade now and promises to pay at month-end.`]), lines: [dr('ar', v), cr('sales', v)] };
           },
           why: 'You earned revenue → credit Sales Revenue. You did not get cash yet; you got a promise to pay, so A/R (asset) goes up → debit A/R.',
@@ -41,7 +41,7 @@ export default {
         {
           name: 'Part cash, part invoice', icon: 'calculator', weight: 1,
           make: (g) => {
-            const v = g.sale(30, 60), now = Math.round(v / 2);
+            const v = g.sale(200, 450), now = Math.round(v / 2);
             return { text: `You cater a ${$(v)} office party. They pay ${$(now)} cash today and you invoice the remaining ${$(v - now)}.`, lines: [dr('cash', now), dr('ar', v - now), cr('sales', v)] };
           },
           why: 'All of it was earned today → credit Sales Revenue for the full amount. Split the debits by what you received: debit Cash for the part paid, and debit A/R for the part still owed. Two debits, one credit, still balanced.',
@@ -54,8 +54,8 @@ export default {
         {
           weight: 4,
           make: (g) => {
-            const owed = g.bal('ar'); if (owed < 5) return null;
-            const v = Math.min(owed, g.sale(20, 50));
+            const owed = g.bal('ar'); if (owed < 20) return null;
+            const v = Math.min(owed, g.sale(120, 350));
             return { text: g.pick([`A catering customer pays ${$(v)} toward their invoice.`, `A check for ${$(v)} arrives in the mail for last week's invoice.`, `The office next door pays their ${$(v)} balance in cash.`]), lines: [dr('cash', v), cr('ar', v)] };
           },
           why: 'Cash goes up → debit Cash. They owe you less, so A/R goes down → credit A/R. No revenue: it was already recorded when you sent the invoice.',
@@ -63,7 +63,7 @@ export default {
         {
           name: 'Invoice reduced', icon: 'scissors', weight: 1,
           make: (g) => {
-            const v = Math.min(g.bal('ar'), g.rand(5, 12)); if (v < 5) return null;
+            const v = Math.min(g.bal('ar'), g.rand(15, 40)); if (v < 15) return null;
             return { text: `A catering customer says one jug arrived spilled. You knock ${$(v)} off their unpaid invoice.`, lines: [dr('sales', v), cr('ar', v)] };
           },
           why: 'You earned less than you recorded, so Sales Revenue goes down → debit (revenue decreases with debits). They owe you less → credit A/R. No cash moves.',
@@ -75,17 +75,17 @@ export default {
       variants: [
         {
           weight: 3,
-          make: (g) => { const v = g.sale(10, 25); return { text: `The supplier delivers ${$(v)} of ${g.pick(['lemons and cups', 'sugar and napkins', 'ice and straws'])} (used this week) with a bill due in 30 days.`, lines: [dr('supplies', v), cr('ap', v)] }; },
+          make: (g) => { const v = g.sale(60, 180); return { text: `The supplier delivers ${$(v)} of ${g.pick(['lemons and cups', 'sugar and napkins', 'ice and straws'])} (used this week) with a bill due in 30 days.`, lines: [dr('supplies', v), cr('ap', v)] }; },
           why: "Supplies Expense goes up → debit. You haven't paid yet; you owe it, so Accounts Payable (liability) goes up → credit A/P.",
         },
         {
           name: 'Utility bill arrives', icon: 'lightbulb', weight: 2,
-          make: (g) => { const v = g.rand(6, 14); return { text: `This month's ${$(v)} ${g.pick(['electric', 'water', 'internet'])} bill arrives. It's due in 3 weeks.`, lines: [dr('utilities', v), cr('ap', v)] }; },
+          make: (g) => { const [what, lo, hi] = g.pick([['electric', 45, 90], ['water', 20, 40], ['internet', 55, 75]]); const v = g.rand(lo, hi); return { text: `This month's ${$(v)} ${what} bill arrives. It's due in 3 weeks.`, lines: [dr('utilities', v), cr('ap', v)] }; },
           why: "You used the electricity this month, so the expense belongs to this month → debit Utilities Expense, even though you haven't paid. You owe it → credit A/P. That's accrual accounting.",
         },
         {
           name: 'Equipment on account', icon: 'hammer', weight: 1,
-          make: (g) => { const v = g.rand(30, 60); return { text: `You buy a ${$(v)} commercial blender from a restaurant supplier. They'll bill you in 30 days.`, lines: [dr('equipment', v), cr('ap', v)] }; },
+          make: (g) => { const v = g.rand(300, 550); return { text: `You buy a ${$(v)} commercial blender from a restaurant supplier. They'll bill you in 30 days.`, lines: [dr('equipment', v), cr('ap', v)] }; },
           why: 'It lasts for years → debit Equipment (asset), not an expense. You owe the supplier → credit A/P. Same liability, different debit.',
         },
       ],
@@ -96,8 +96,8 @@ export default {
         {
           weight: 4,
           make: (g) => {
-            const owed = g.bal('ap'); if (owed < 5) return null;
-            const v = Math.min(owed, g.sale(10, 40));
+            const owed = g.bal('ap'); if (owed < 20) return null;
+            const v = Math.min(owed, g.sale(100, 300));
             return { text: g.pick([`You pay ${$(v)} of what you owe suppliers.`, `You write a ${$(v)} check to the lemon supplier for last month's bill.`]), lines: [dr('ap', v), cr('cash', v)] };
           },
           why: 'You owe less, so A/P (liability) goes down → debit. Cash goes down → credit. The expense was already recorded when the bill came in.',
@@ -105,7 +105,7 @@ export default {
         {
           name: 'Supplier credit', icon: 'citrus', weight: 1,
           make: (g) => {
-            const v = Math.min(g.bal('ap'), g.rand(3, 8)); if (v < 3) return null;
+            const v = Math.min(g.bal('ap'), g.rand(10, 30)); if (v < 10) return null;
             return { text: `Some delivered lemons were moldy. The supplier gives you a ${$(v)} credit, so you owe them less.`, lines: [dr('ap', v), cr('supplies', v)] };
           },
           why: 'You owe less → debit A/P. Part of the supplies expense is undone → credit Supplies Expense. No cash moves.',
@@ -114,6 +114,6 @@ export default {
     },
   ],
   upgrades: [
-    { id: 'cardreader', name: 'Card Reader', icon: 'credit-card', cost: 700, effect: { rate: 0.4 }, desc: 'Take cards. +40% customers.' },
+    { id: 'cardreader', name: 'POS System & Tablets', icon: 'credit-card', cost: 3500, effect: { rate: 0.4 }, desc: 'Take cards and track sales. +40% customers.' },
   ],
 };

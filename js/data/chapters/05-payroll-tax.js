@@ -28,11 +28,11 @@ export default {
     {
       id: 'run_payroll', name: 'Run payroll', icon: 'users', weight: 1,
       make: (g) => {
-        const gross = g.sale(25, 50), wh = Math.round(gross * 0.2), net = gross - wh;
+        const hours = g.rand(15, 30), gross = hours * 15, wh = Math.round(gross * 0.2), net = gross - wh;
         const who = g.pick(['Your barista', 'Your cashier', 'Your delivery driver', 'Your weekend helper']);
         return { text: g.pick([
-          `Payday! ${who} earned ${$(gross)} gross. You withhold ${$(wh)} for taxes and pay them ${$(net)} cash.`,
-          `${who}'s paycheck: ${$(gross)} gross pay, ${$(wh)} withheld for income and Social Security taxes, ${$(net)} take-home.`,
+          `Payday! ${who} worked ${hours} hours at $15/hr: ${$(gross)} gross. You withhold ${$(wh)} for taxes and pay them ${$(net)}.`,
+          `${who}'s paycheck: ${hours} hrs × $15 = ${$(gross)} gross pay, ${$(wh)} withheld for income and Social Security taxes, ${$(net)} take-home.`,
         ]), lines: [dr('wages', gross), cr('cash', net), cr('payrolltax', wh)] };
       },
       why: 'Wages Expense goes up by the full GROSS amount → debit. Cash goes down by the NET paid → credit. The withheld part is owed to the government → credit Payroll Taxes Payable. Debits (gross) = Credits (net + withheld).',
@@ -48,15 +48,15 @@ export default {
         {
           weight: 4,
           make: (g) => {
-            const price = g.sale(5, 15), tax = Math.max(1, Math.round(price * 0.08));
-            return { text: `A customer buys ${g.pick(['a smoothie', 'two iced teas', 'a juice and a muffin', 'a large lemonade'])} for ${$(price)} plus ${$(tax)} sales tax, paying ${$(price + tax)} cash.`, lines: [dr('cash', price + tax), cr('sales', price), cr('salestax', tax)] };
+            const price = g.sale(120, 300), tax = Math.round(price * 0.08);
+            return { text: `${g.pick(["Today's register total", 'The lunch rush', "Saturday's sales", 'The morning smoothie crowd'])}: ${$(price)} of drinks plus ${$(tax)} sales tax (8%), ${$(price + tax)} collected in cash.`, lines: [dr('cash', price + tax), cr('sales', price), cr('salestax', tax)] };
           },
           why: 'Cash goes up by everything collected → debit. Only the price is revenue → credit Sales Revenue. The tax is owed to the state → credit Sales Tax Payable.',
         },
         {
           name: 'Taxed sale on account', icon: 'send', weight: 1,
           make: (g) => {
-            const price = g.sale(30, 60), tax = Math.round(price * 0.08);
+            const price = g.sale(300, 600), tax = Math.round(price * 0.08);
             return { text: `You cater a ${$(price)} office lunch and invoice them ${$(price + tax)}, including ${$(tax)} sales tax.`, lines: [dr('ar', price + tax), cr('sales', price), cr('salestax', tax)] };
           },
           why: 'The customer owes the full invoice, tax included → debit A/R. Only the price is revenue → credit Sales Revenue. You owe the tax to the state now, even before the customer pays → credit Sales Tax Payable.',
@@ -64,7 +64,7 @@ export default {
         {
           name: 'Tax-exempt customer', icon: 'school', weight: 1,
           make: (g) => {
-            const price = g.sale(20, 40);
+            const price = g.sale(100, 250);
             return { text: `A ${g.pick(['public school', 'nonprofit food bank', 'church youth group'])} buys ${$(price)} of drinks with cash. They show a tax-exempt certificate, so no sales tax is charged.`, lines: [dr('cash', price), cr('sales', price)] };
           },
           why: 'No tax was collected, so there is nothing to owe the state. Just debit Cash and credit Sales Revenue. (In software, an exemption flag on the customer record is what makes this happen.)',
@@ -78,6 +78,6 @@ export default {
     },
   ],
   upgrades: [
-    { id: 'register2', name: 'Second Register', icon: 'monitor', cost: 1500, effect: { rate: 0.5 }, desc: 'Shorter lines. +50% customers.' },
+    { id: 'register2', name: 'Walk-in Cooler', icon: 'refrigerator', cost: 9000, effect: { rate: 0.5 }, desc: 'Stock up for big catering orders. +50% customers.' },
   ],
 };

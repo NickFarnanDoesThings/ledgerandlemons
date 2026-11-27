@@ -31,6 +31,6 @@ export default {
   ],
   transactions: [],
   upgrades: [
-    { id: 'location2', name: 'Second Location', icon: 'store', cost: 5000, effect: { rate: 0.8, size: 0.3 }, desc: 'Open across town. +80% customers, +30% sale size.' },
+    { id: 'location2', name: 'Second Location', icon: 'store', cost: 60000, effect: { rate: 0.8, size: 0.3 }, desc: 'Open across town. +80% customers, +30% sale size.' },
   ],
 };

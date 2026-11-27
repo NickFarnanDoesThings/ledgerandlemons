@@ -30,7 +30,7 @@ export default {
   transactions: [
     {
       id: 'buy_insurance', name: 'Prepay insurance', icon: 'shield', weight: 1,
-      make: (g) => { const v = g.rand(6, 12) * 10; return { text: `You pay ${$(v)} cash for 6 months of ${g.pick(['shop', 'liability', 'delivery van', 'food spoilage'])} insurance, starting now.`, lines: [dr('prepaid', v), cr('cash', v)] }; },
+      make: (g) => { const v = g.rand(6, 15) * 100; return { text: `You pay ${$(v)} cash for 6 months of ${g.pick(['shop', 'liability', 'delivery van', 'food spoilage'])} insurance, starting now.`, lines: [dr('prepaid', v), cr('cash', v)] }; },
       why: "You haven't used the coverage yet, so it's an asset → debit Prepaid Insurance. Cash goes down → credit.",
     },
     {
@@ -50,7 +50,7 @@ export default {
     {
       id: 'customer_prepay', name: 'Customer prepays', icon: 'gift', weight: 1,
       make: (g) => {
-        const v = g.sale(40, 90);
+        const v = g.sale(250, 600);
         return { text: g.pick([`A customer pays ${$(v)} cash now for a birthday party you'll cater next week.`, `You sell ${$(v)} of gift cards to a company for their employees' holiday gifts.`, `A wedding planner pays a ${$(v)} deposit for a juice bar at next month's reception.`]), lines: [dr('cash', v), cr('unearned', v)] };
       },
       why: "Cash goes up → debit. You haven't delivered anything yet; you owe them the goods or service → credit Unearned Revenue (liability). Gift cards work the same way.",
@@ -76,7 +76,7 @@ export default {
     },
     {
       id: 'accrue_wages', name: 'Adjust: accrue wages', icon: 'clock', weight: 1,
-      make: (g) => { const v = g.sale(20, 45); return { text: g.pick([`Month-end: staff earned ${$(v)} in the last few days. Payday isn't until next month.`, `The month ends on a Wednesday. Your crew has worked ${$(v)} worth of hours since the last payday.`]), lines: [dr('wages', v), cr('wagespay', v)] }; },
+      make: (g) => { const v = g.rand(150, 400); return { text: g.pick([`Month-end: staff earned ${$(v)} in the last few days. Payday isn't until next month.`, `The month ends on a Wednesday. Your crew has worked ${$(v)} worth of hours since the last payday.`]), lines: [dr('wages', v), cr('wagespay', v)] }; },
       why: "The work happened this month, so the expense belongs here → debit Wages Expense. You owe it → credit Wages Payable. Cash moves later.",
     },
     {
@@ -86,6 +86,6 @@ export default {
     },
   ],
   upgrades: [
-    { id: 'espresso', name: 'Espresso Machine', icon: 'coffee', cost: 2500, effect: { size: 0.6 }, desc: 'Coffee drinks! +60% sale size.' },
+    { id: 'espresso', name: 'Espresso Machine', icon: 'coffee', cost: 12000, effect: { size: 0.6 }, desc: 'Coffee drinks! +60% sale size.' },
   ],
 };

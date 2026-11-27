@@ -29,7 +29,7 @@ export default {
   transactions: [
     {
       id: 'take_loan', name: 'Bank loan', icon: 'landmark', once: true,
-      make: () => ({ text: 'The bank approves a $2,000 loan and deposits it in your account.', lines: [dr('cash', 2000), cr('notes', 2000)] }),
+      make: () => ({ text: 'The bank approves a $10,000 small-business loan at 12% a year (1% a month) and deposits it in your account.', lines: [dr('cash', 10000), cr('notes', 10000)] }),
       why: "Cash goes up → debit. You now owe the bank → credit Notes Payable. It's not revenue: you didn't earn it.",
     },
     {
@@ -39,8 +39,8 @@ export default {
           weight: 4,
           make: (g) => {
             const owed = g.bal('notes'); if (owed < 50) return null;
-            const interest = Math.max(1, Math.round(owed * 0.01)), principal = Math.min(owed, g.rand(60, 120));
-            return { text: `You make a loan payment of ${$(principal + interest)}: ${$(principal)} principal and ${$(interest)} interest.`, lines: [dr('notes', principal), dr('interestexp', interest), cr('cash', principal + interest)] };
+            const interest = Math.max(1, Math.round(owed * 0.01)), principal = Math.min(owed, g.rand(250, 400));
+            return { text: `You make this month's loan payment of ${$(principal + interest)}: ${$(principal)} principal and ${$(interest)} interest (1% of the ${$(owed)} balance).`, lines: [dr('notes', principal), dr('interestexp', interest), cr('cash', principal + interest)] };
           },
           why: 'Principal reduces what you owe → debit Notes Payable. Interest is the cost of borrowing → debit Interest Expense. Total cash paid → credit Cash.',
         },
@@ -49,14 +49,14 @@ export default {
           make: (g) => {
             const owed = g.bal('notes'); if (owed < 50) return null;
             const interest = Math.max(1, Math.round(owed * 0.01));
-            return { text: `This month the bank only requires interest: you pay ${$(interest)}. The loan balance doesn't change.`, lines: [dr('interestexp', interest), cr('cash', interest)] };
+            return { text: `This month the bank only requires interest: you pay ${$(interest)} (1% of the ${$(owed)} balance). The loan balance doesn't change.`, lines: [dr('interestexp', interest), cr('cash', interest)] };
           },
           why: "It's all cost of borrowing → debit Interest Expense. Cash goes down → credit Cash. Notes Payable isn't touched because you didn't pay down any principal.",
         },
         {
           name: 'Extra principal payment', icon: 'target', weight: 1,
           make: (g) => {
-            const v = Math.min(g.bal('notes'), g.rand(100, 200)); if (v < 50) return null;
+            const v = Math.min(g.bal('notes'), 100 * g.rand(5, 10)); if (v < 50) return null;
             return { text: `Business is good, so you send the bank an extra ${$(v)} to pay down the loan faster. The bank applies it all to principal.`, lines: [dr('notes', v), cr('cash', v)] };
           },
           why: 'All principal → debit Notes Payable (you owe less). Cash goes down → credit. No expense: repaying borrowed money only shrinks a liability.',
@@ -66,8 +66,8 @@ export default {
   ],
   upgrades: [
     {
-      id: 'van', name: 'Delivery Van', icon: 'truck', cost: 2500, effect: { rate: 0.6 }, desc: 'Deliver catering all over town. +60% customers. Financed by the bank!',
-      make: (c) => ({ text: `You buy a ${$(c)} delivery van, financed entirely with a new bank note.`, lines: [dr('equipment', c), cr('notes', c)] }),
+      id: 'van', name: 'Delivery Van', icon: 'truck', cost: 18000, effect: { rate: 0.6 }, desc: 'Deliver catering all over town. +60% customers. Financed by the bank!',
+      make: (c) => ({ text: `You buy a ${$(c)} used delivery van, financed entirely with a new bank note.`, lines: [dr('equipment', c), cr('notes', c)] }),
       why: 'Equipment (asset) goes up → debit. No cash moved: you owe the bank more → credit Notes Payable.',
     },
   ],
